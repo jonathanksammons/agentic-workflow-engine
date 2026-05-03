@@ -1,0 +1,37 @@
+{
+  "version": "2026-05-03",
+  "rules": [
+    {
+      "id": "contractor_finance_block",
+      "description": "Contractors cannot access financial systems.",
+      "condition": {
+        "employment_type": "contractor",
+        "system_category": "financial"
+      },
+      "effect": "deny"
+    },
+    {
+      "id": "high_sensitivity_requires_approval",
+      "description": "High sensitivity data requires manager approval.",
+      "condition": {
+        "data_sensitivity": "high"
+      },
+      "effect": "approval_required"
+    },
+    {
+      "id": "admin_access_requires_low_risk",
+      "description": "Administrative access requires low modeled risk.",
+      "condition": {
+        "access_level": "admin"
+      },
+      "effect": "risk_threshold_0_35"
+    }
+  ],
+  "role_defaults": {
+    "engineer": ["source_control", "ci_cd", "observability"],
+    "finance": ["erp", "expense_management", "financial_reporting"],
+    "hr": ["hris", "document_management"],
+    "sales": ["crm", "sales_enablement"],
+    "contractor": ["email", "document_management_limited"]
+  }
+}
