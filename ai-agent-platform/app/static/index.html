@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Agent Platform</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">AI</div>
+          <div>
+            <h1>Agent Platform</h1>
+            <p>Decision operations</p>
+          </div>
+        </div>
+
+        <nav class="agent-nav" aria-label="Agent workflows">
+          <button class="agent-tab active" data-agent="access" type="button">
+            <span>Access</span>
+            <small>Allow, deny, review</small>
+          </button>
+          <button class="agent-tab" data-agent="onboarding" type="button">
+            <span>Onboarding</span>
+            <small>Role and access setup</small>
+          </button>
+          <button class="agent-tab" data-agent="decision" type="button">
+            <span>Decision</span>
+            <small>General support</small>
+          </button>
+          <button class="agent-tab" data-agent="procurement" type="button">
+            <span>Procurement</span>
+            <small>Spend and vendor risk</small>
+          </button>
+          <button class="agent-tab" data-agent="incident" type="button">
+            <span>Incident</span>
+            <small>Response triage</small>
+          </button>
+        </nav>
+
+        <div class="connection-panel">
+          <label for="apiBase">Backend URL</label>
+          <input id="apiBase" type="url" value="http://127.0.0.1:8000" />
+          <div class="status-row">
+            <span id="healthDot" class="dot dot-warn"></span>
+            <span id="healthText">Checking backend</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Workflow Console</p>
+            <h2 id="workflowTitle">Access Control Review</h2>
+          </div>
+          <div class="topbar-actions">
+            <button id="loadDecisionsBtn" class="button secondary" type="button">Refresh Decisions</button>
+            <button id="loadPoliciesBtn" class="button secondary" type="button">Load Policies</button>
+          </div>
+        </header>
+
+        <section class="grid">
+          <form id="agentForm" class="panel input-panel">
+            <div class="panel-heading">
+              <h3>Request</h3>
+              <p id="workflowHelp">Evaluate a user access request against policy and modeled risk.</p>
+            </div>
+
+            <div id="formFields" class="field-grid"></div>
+
+            <div class="form-actions">
+              <button id="runButton" class="button primary" type="submit">Run Agent</button>
+              <button id="sampleButton" class="button secondary" type="button">Load Sample</button>
+            </div>
+          </form>
+
+          <section class="panel result-panel" aria-live="polite">
+            <div class="panel-heading">
+              <h3>Latest Result</h3>
+              <p id="resultState">Run a workflow to see the decision.</p>
+            </div>
+
+            <div id="resultEmpty" class="empty-state">
+              <span class="empty-icon">--</span>
+              <p>No decision has been run in this browser session.</p>
+            </div>
+
+            <div id="resultContent" class="hidden">
+              <div class="decision-strip">
+                <div>
+                  <span class="label">Decision</span>
+                  <strong id="decisionValue">-</strong>
+                </div>
+                <div>
+                  <span class="label">Status</span>
+                  <strong id="statusValue">-</strong>
+                </div>
+              </div>
+
+              <div class="metric-row">
+                <div class="metric">
+                  <span>Risk Score</span>
+                  <strong id="riskScore">0.00</strong>
+                  <div class="bar"><i id="riskBar"></i></div>
+                </div>
+                <div class="metric">
+                  <span>Confidence</span>
+                  <strong id="confidenceScore">0.00</strong>
+                  <div class="bar"><i id="confidenceBar"></i></div>
+                </div>
+              </div>
+
+              <div class="insights">
+                <h4>AI Insights</h4>
+                <dl>
+                  <dt>Summary</dt>
+                  <dd id="insightSummary">-</dd>
+                  <dt>Risk</dt>
+                  <dd id="insightRisk">-</dd>
+                  <dt>Reason</dt>
+                  <dd id="insightReason">-</dd>
+                  <dt>Recommendation</dt>
+                  <dd id="insightRecommendation">-</dd>
+                </dl>
+              </div>
+
+              <details class="json-details">
+                <summary>Raw JSON</summary>
+                <pre id="rawJson"></pre>
+              </details>
+            </div>
+          </section>
+        </section>
+
+        <section class="lower-grid">
+          <section class="panel">
+            <div class="panel-heading row-heading">
+              <div>
+                <h3>Decision History</h3>
+                <p>Persisted decisions from the backend database.</p>
+              </div>
+            </div>
+            <div id="decisionList" class="decision-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h3>Approval Action</h3>
+              <p>Approve or reject a pending decision by ID.</p>
+            </div>
+            <form id="approvalForm" class="approval-form">
+              <label>
+                Decision ID
+                <input id="approvalDecisionId" name="decision_id" placeholder="dec_..." required />
+              </label>
+              <label>
+                Actor
+                <input id="approvalActor" name="actor" value="manager@example.com" required />
+              </label>
+              <label>
+                Action
+                <select id="approvalAction" name="action">
+                  <option value="approve">Approve</option>
+                  <option value="reject">Reject</option>
+                </select>
+              </label>
+              <label>
+                Notes
+                <textarea id="approvalNotes" name="notes" rows="3" placeholder="Short approval note"></textarea>
+              </label>
+              <button class="button primary" type="submit">Submit Approval</button>
+            </form>
+          </section>
+        </section>
+
+        <section class="panel policy-panel">
+          <div class="panel-heading">
+            <h3>Policies</h3>
+            <p>Active policy file plus stored version records.</p>
+          </div>
+          <pre id="policyOutput" class="policy-output">Load policies to inspect the active rules.</pre>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

@@ -30,7 +30,7 @@ if (Test-Path -LiteralPath $PidFile) {
 }
 
 try {
-    Get-CimInstance Win32_Process |
+    Get-CimInstance Win32_Process -ErrorAction Stop |
         Where-Object {
             $_.Name -eq "python.exe" -and
             $_.CommandLine -like "*uvicorn*" -and

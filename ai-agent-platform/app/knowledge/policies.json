@@ -25,6 +25,22 @@
         "access_level": "admin"
       },
       "effect": "risk_threshold_0_35"
+    },
+    {
+      "id": "procurement_approval_required",
+      "description": "Purchases above 25000 USD or unknown vendor risk require approval.",
+      "condition": {
+        "amount_gte": 25000
+      },
+      "effect": "approval_required"
+    },
+    {
+      "id": "high_severity_incident_requires_escalation",
+      "description": "High and critical incidents must be escalated to the incident commander.",
+      "condition": {
+        "severity": ["high", "critical"]
+      },
+      "effect": "escalate_incident"
     }
   ],
   "role_defaults": {

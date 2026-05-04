@@ -30,4 +30,21 @@ SYSTEM_SENSITIVITY = {
     "financial_reporting": 0.82,
     "production": 0.88,
     "admin_console": 0.92,
+    "vendor_management": 0.54,
+    "incident_response": 0.78,
+    "security_monitoring": 0.74,
+}
+
+VENDOR_RISK = {
+    "low": 0.18,
+    "medium": 0.48,
+    "high": 0.82,
+    "unknown": 0.7,
+}
+
+INCIDENT_SEVERITY = {
+    "low": 0.2,
+    "medium": 0.5,
+    "high": 0.78,
+    "critical": 0.94,
 }

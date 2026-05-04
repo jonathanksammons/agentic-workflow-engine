@@ -24,6 +24,23 @@ function Ensure-EnvFile {
     if ($content -notmatch "(?m)^USE_MOCK_LLM=") {
         Set-Content -LiteralPath $EnvFile -Value ("USE_MOCK_LLM=true`r`n" + $content) -NoNewline
         Write-Host "Added USE_MOCK_LLM=true to .env"
+        $content = Get-Content -Raw -LiteralPath $EnvFile
+    }
+
+    $defaults = [ordered]@{
+        "APP_DB_PATH" = "data/platform.db"
+        "RATE_LIMIT_BACKEND" = "redis"
+        "REDIS_URL" = "redis://localhost:6379/0"
+        "RATE_LIMIT_WINDOW_SECONDS" = "60"
+        "RATE_LIMIT_MAX_REQUESTS" = "120"
+    }
+
+    foreach ($key in $defaults.Keys) {
+        if ($content -notmatch "(?m)^$key=") {
+            Add-Content -LiteralPath $EnvFile -Value "$key=$($defaults[$key])"
+            Write-Host "Added $key to .env"
+            $content = Get-Content -Raw -LiteralPath $EnvFile
+        }
     }
 }
 
@@ -96,3 +113,4 @@ Stop-Existing
 Start-Backend
 Wait-ForHealth
 Write-Host "Backend is ready at http://127.0.0.1:$Port"
+Write-Host "GUI is ready at http://127.0.0.1:$Port/ui"

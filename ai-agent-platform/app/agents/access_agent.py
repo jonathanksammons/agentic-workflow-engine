@@ -14,7 +14,9 @@ class AccessAgent(BaseAgent):
 
         employment_type = str(input_data.get("employment_type", "")).lower()
         system_category = str(input_data.get("system_category") or input_data.get("system") or "").lower()
-        data_sensitivity = str(input_data.get("data_sensitivity") or input_data.get("data_classification") or "").lower()
+        data_sensitivity = str(
+            input_data.get("data_sensitivity") or input_data.get("data_classification") or ""
+        ).lower()
         access_level = str(input_data.get("access_level", "")).lower()
         approval = bool(input_data.get("approval", False))
 

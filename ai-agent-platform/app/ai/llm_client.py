@@ -55,7 +55,12 @@ def _coerce_insights(value: dict[str, Any]) -> dict[str, str]:
     return insights
 
 
-def structured_completion(prompt: str, metrics: dict[str, Any], decision: str, context: dict[str, Any]) -> dict[str, str]:
+def structured_completion(
+    prompt: str,
+    metrics: dict[str, Any],
+    decision: str,
+    context: dict[str, Any],
+) -> dict[str, str]:
     settings = get_settings()
     if settings.use_mock_llm:
         logger.info("Using mock LLM reasoning")

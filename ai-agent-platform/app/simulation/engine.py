@@ -3,7 +3,13 @@ import json
 import random
 from typing import Any
 
-from app.simulation.scenarios import DATA_SENSITIVITY, ROLE_SENSITIVITY, SYSTEM_SENSITIVITY
+from app.simulation.scenarios import (
+    DATA_SENSITIVITY,
+    INCIDENT_SEVERITY,
+    ROLE_SENSITIVITY,
+    SYSTEM_SENSITIVITY,
+    VENDOR_RISK,
+)
 
 
 def _clamp(value: float, minimum: float = 0.0, maximum: float = 1.0) -> float:
@@ -22,7 +28,7 @@ def _lookup(mapping: dict[str, float], value: Any, default: float) -> float:
 
 def run_simulation(scenario_type: str, input_data: dict[str, Any]) -> dict[str, Any]:
     """Run deterministic decision modeling for supported enterprise scenarios."""
-    if scenario_type not in {"onboarding", "access_control", "decision_support"}:
+    if scenario_type not in {"onboarding", "access_control", "decision_support", "procurement", "incident_response"}:
         raise ValueError(f"Unsupported scenario_type: {scenario_type}")
 
     rng = _stable_random(scenario_type, input_data)
@@ -50,6 +56,16 @@ def run_simulation(scenario_type: str, input_data: dict[str, Any]) -> dict[str, 
         policy_strictness += 0.12
     if scenario_type == "decision_support":
         policy_strictness += 0.06
+    if scenario_type == "procurement":
+        amount = float(input_data.get("amount") or 0)
+        role_sensitivity = max(role_sensitivity, _lookup(VENDOR_RISK, input_data.get("vendor_risk"), 0.45))
+        data_sensitivity = max(data_sensitivity, min(amount / 100000, 1.0))
+        policy_strictness += 0.18 if amount >= 25000 else 0.05
+    if scenario_type == "incident_response":
+        severity = _lookup(INCIDENT_SEVERITY, input_data.get("severity"), 0.5)
+        role_sensitivity = max(role_sensitivity, severity)
+        data_sensitivity = max(data_sensitivity, severity * 0.92)
+        policy_strictness += 0.2 if severity >= 0.78 else 0.08
 
     noise = rng.uniform(-0.055, 0.055)
     risk_score = _clamp(

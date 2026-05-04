@@ -1,0 +1,10 @@
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B904"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/test_api.py" = ["I001", "E402"]
