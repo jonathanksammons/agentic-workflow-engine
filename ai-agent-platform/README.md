@@ -301,6 +301,9 @@ Key modules:
 - `app/ai/`: mock/real LLM client and structured reasoning prompt.
 - `app/utils/`: JSON logging and Redis-capable rate limiter.
 - `app/static/`: browser GUI for workflow runs, approvals, decisions, and policies.
+- `scripts/start-all.ps1`: local Windows startup script for the backend and GUI.
+- `scripts/stop-all.ps1`: local Windows shutdown script for backend and Docker-related processes.
+- `.github/workflows/ai-agent-platform-ci.yml`: CI workflow at the repository root for linting, tests, and container builds.
 - `tests/`: API and simulation coverage.
 
 ## Agents and Workflows
@@ -468,6 +471,24 @@ The real LLM path uses:
 
 ## API
 
+### `GET /health`
+
+Returns a basic backend health check.
+
+```json
+{
+  "status": "ok"
+}
+```
+
+### `GET /`
+
+Redirects to the browser UI at `/ui`.
+
+### `GET /ui`
+
+Serves the static browser interface from `app/static/index.html`.
+
 ### `POST /run-agent`
 
 Request:
@@ -539,6 +560,55 @@ Returns the active JSON policy and stored policy versions.
 ### `POST /policies/versions`
 
 Stores a new draft policy version.
+
+## Local Operations
+
+The project includes PowerShell scripts for common local operations.
+
+Start the backend and GUI:
+
+```powershell
+.\scripts\start-all.ps1
+```
+
+The script:
+
+- creates `.env` from `.env.example` if needed
+- adds missing newer environment variables to older `.env` files
+- creates `.venv` if needed
+- installs dependencies
+- stops conflicting backend processes
+- starts Uvicorn on port `8000`
+- verifies `/health`
+- prints the GUI URL
+
+Stop backend-related processes:
+
+```powershell
+.\scripts\stop-all.ps1
+```
+
+The shutdown script stops:
+
+- the backend process started by `start-all.ps1`
+- Uvicorn `app.main:app` processes when discoverable
+- Python processes listening on port `8000`
+- Docker containers created from the `ai-agent-platform` image
+
+## CI
+
+The repository includes GitHub Actions CI at:
+
+```text
+.github/workflows/ai-agent-platform-ci.yml
+```
+
+The CI pipeline runs:
+
+- Python dependency installation
+- Ruff linting
+- pytest
+- Docker image build
 
 ## Security Model
 
